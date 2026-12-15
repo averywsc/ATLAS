@@ -244,7 +244,10 @@ const age = (time) => {
         ? Math.floor(m / 60) + 'h ago'
         : Math.floor(m / 1440) + 'd ago'
 }
+const pages = import.meta.env.MODE === 'pages'
+const snapshotDate = (time) => new Date(time).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
 const api = async (path, opt) => {
+  if (pages) return (await import('./pages.js')).request(path, opt)
   const r = await fetch('/api/' + path, opt)
   if (!r.ok) throw Error('Source unavailable')
   return r.json()
@@ -315,7 +318,7 @@ const searchPlaces = async (q) => {
   )
 }
 $('app').innerHTML = `
-<header><button id="brand" aria-label="Atlas home"><img src="/atlas-blue.svg" alt=""><span>ATLAS</span></button>
+<header><button id="brand" aria-label="Atlas home"><img src="${import.meta.env.BASE_URL}atlas-blue.svg" alt=""><span>ATLAS</span></button>
 <div class="searchBox">${ic('Search', 18)}<input id="search" aria-label="Search places, flights or satellites" autocomplete="off" placeholder="Search places, flights, satellites…"><kbd>/</kbd><button id="clearSearch" class="icon" hidden aria-label="Clear search">${ic('X', 16)}</button><section id="suggestions" class="glass pop" hidden></section></div>
 <div id="top"><button class="signal" id="signal" title="Data sources"><svg viewBox="0 0 16 16" width="15" height="15" stroke="currentColor" stroke-width="2.5"><path d="M2 14v-3m4 3V8m4 6V5m4 9V2"/></svg><span id="connection">Connecting</span></button><span class="vline"></span><div id="utc"><b></b> UTC</div><span class="vline"></span>${btn('focus', 'Scan', 'Focus mode (F)')}${btn('saved', 'Bookmark', 'Saved places')}${btn('settings', 'Settings2', 'Settings')}</div></header>
 <div id="mobileNav">${btn('mobileLayers', 'Layers', 'Map layers', 'glass')}${btn('mobileFeed', 'Activity', 'Activity', 'glass')}${btn('mobileSaved', 'Bookmark', 'Saved places', 'glass')}${btn('mobileMap', 'Globe2', 'World navigator', 'glass')}${btn('mobileSpace', 'Orbit', 'Space weather', 'glass')}</div>
@@ -388,6 +391,10 @@ function trafficRows() {
     .filter((o) => o.name.includes(filter) || o.aircraft?.toUpperCase().includes(filter))
     .sort((a, b) => distance(a, v) - distance(b, v))
   $('trafficTotal').textContent = rows.length + ' results'
+  if ($('boardDate'))
+    $('boardDate').textContent = status.flights?.snapshot
+      ? 'Snapshot ' + snapshotDate(status.flights.at)
+      : ''
   const available = state.data.flights.length > 0
   const msg = available
     ? 'No matching flights'
@@ -510,7 +517,7 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 function tick() {
-  if (state.data.flights.some((o) => Date.now() - o.time > 240000)) {
+  if (!pages && state.data.flights.some((o) => Date.now() - o.time > 240000)) {
     state.data.flights = state.data.flights.filter((o) => Date.now() - o.time <= 240000)
     if (!state.data.flights.length && status.flights) status.flights.stale = true
     updateStatus()
@@ -519,7 +526,7 @@ function tick() {
   if (state.selected?.type === 'flights') {
     const o = state.selected,
       p = flightPosition(o)
-    if (Date.now() - o.time > 240000) {
+    if (!o.snapshot && Date.now() - o.time > 240000) {
       state.stopFollowing()
       state.selected = null
       openTraffic()
@@ -608,7 +615,7 @@ function sidebar() {
   if (currentView === 'traffic') {
     side.innerHTML =
       sideHeader('Flight board', 'Plane') +
-      `<div class="trafficFilter"><input id="trafficSearch" autocomplete="off" placeholder="Callsign or aircraft type" aria-label="Filter flights"><small>Nearest first <span id="trafficTotal"></span></small></div><div class="scroll" id="trafficList"></div>`
+      `<div class="trafficFilter"><small id="boardDate" ${pages ? '' : 'hidden'}></small><input id="trafficSearch" autocomplete="off" placeholder="Callsign or aircraft type" aria-label="Filter flights"><small>Nearest first <span id="trafficTotal"></span></small></div><div class="scroll" id="trafficList"></div>`
     $('backSide').onclick = () => {
       currentView = 'home'
       sidebar()
@@ -700,8 +707,8 @@ function renderDetail() {
   } else if (o.type === 'satellites') {
     body = `<div class="facts">${stat('Altitude', Math.round(o.alt) + ' km', 'alt')}${stat('Velocity', o.speed?.toFixed(2) + ' km/s')}${stat('Orbit', Math.round(o.period / 60000) + ' min')}${stat('NORAD ID', o.id)}</div><small>SGP4 estimate · Elements dated ${html(o.epoch.slice(0, 10))}</small>`
   } else if (o.type === 'flights') {
-    body = `<div class="facts">${stat('Altitude', o.alt.toLocaleString() + ' ft')}${stat('Ground speed', Math.round(o.speed) + ' kt')}${stat('Track', Math.round(o.heading) + '°')}${stat('Type', o.aircraft || 'Unknown')}</div><small>ADS-B · Last report ${clock(o.time)} UTC<br>Position estimated for up to 90 seconds.</small>
-    <div class="flightActions"><button id="followFlight" aria-pressed="${!!state.following}">${state.following ? 'Stop following' : 'Follow flight'}</button><button id="backTraffic">Flight board</button></div>`
+    body = `<div class="facts">${stat('Altitude', o.alt.toLocaleString() + ' ft')}${stat('Ground speed', Math.round(o.speed) + ' kt')}${stat('Track', Math.round(o.heading) + '°')}${stat('Type', o.aircraft || 'Unknown')}</div><small>ADS-B · ${o.snapshot ? 'Snapshot ' + snapshotDate(o.time) : 'Last report ' + clock(o.time) + ' UTC<br>Position estimated for up to 90 seconds.'}</small>
+    <div class="flightActions"><button ${o.snapshot ? 'hidden' : ''} id="followFlight"  aria-pressed="${!!state.following}">${state.following ? 'Stop following' : 'Follow flight'}</button><button id="backTraffic">Flight board</button></div>`
   } else {
     body = `<div class="facts">${o.mag ? stat('Depth', o.depth.toFixed(1) + ' km') : ''}${stat('Reported', new Date(o.time).toISOString().slice(0, 16).replace('T', ' ') + ' UTC')}</div>${o.url?.startsWith('https://') ? link(o.url, o.mag ? 'USGS report' : 'NASA event record') : ''}`
   }
@@ -792,13 +799,16 @@ async function select(o, fromChat = false) {
 }
 function updateStatus() {
   const on = keys.filter((k) => state.layers[k] && !['airports', 'plates'].includes(k))
+  const snapshots = on.filter((k) => status[k]?.snapshot).length
   const online = on.filter((k) => status[k]?.at && !status[k].stale && !status[k].partial)
   $('connection').textContent = !navigator.onLine
     ? 'Offline'
     : !on.length
       ? 'Paused'
       : online.length === on.length
-        ? 'Live'
+        ? snapshots
+          ? 'Mixed'
+          : 'Live'
         : online.length
           ? 'Partial'
           : on.some((k) => !status[k])
@@ -827,7 +837,10 @@ function updateStatus() {
 function applyData(key, r, v) {
   state.data[key] = v
   status[key] = r
-  if (key === 'flights') trafficRows()
+  if (key === 'flights') {
+    trafficRows()
+    updateLegend()
+  }
   if (key === 'aurora' && currentView === 'detail' && isPlace(state.selected)) renderDetail()
   if (['air', 'aurora', 'plates', 'buoys', 'airports', 'weather'].includes(key)) updateLegend()
   updateStatus()
@@ -846,7 +859,9 @@ async function load(k) {
     const local = ['airports', 'plates'].includes(k)
     const r = local
       ? {
-          value: await fetch('/data/' + k + '.json').then((r) => r.json()),
+          value: await fetch(import.meta.env.BASE_URL + 'data/' + k + '.json').then((r) =>
+            r.json(),
+          ),
           at: Date.now(),
           local: true,
         }
@@ -877,6 +892,20 @@ let fRequest = 0,
   flightAt = 0
 async function flights() {
   if (!state.layers.flights) return
+  if (pages) {
+    if (status.flights?.snapshot) return
+    try {
+      const r = await api('flights')
+      applyData(
+        'flights',
+        r,
+        r.value.map((o) => ({ ...o, type: 'flights', snapshot: true })),
+      )
+    } catch {
+      applyData('flights', { failed: true }, [])
+    }
+    return
+  }
   const { lat, lon, zoom } = globe.center()
   const locs = [[lat, lon]]
   if (zoom < 2.8) {
@@ -1030,7 +1059,9 @@ const sourceLabels = {
   flights: [
     'ADS-B.lol',
     'https://www.adsb.lol/docs/open-data/free-adsb-api',
-    'Airliner sample near the view centre. Trails show heading.',
+    pages
+      ? 'Recorded aircraft positions at build time. Coverage varies by region.'
+      : 'Airliner sample near the view centre. Trails show heading.',
   ],
   satellites: [
     'CelesTrak',
@@ -1064,7 +1095,7 @@ function modal(kind) {
           .map((k) => {
             const [label, url, desc] = sourceLabels[k],
               m = status[k]
-            return `<div class="source">${link(url, label)}<small>${!state.layers[k] && k !== 'kp' ? 'Layer off' : m?.failed ? 'Unavailable' : m?.local ? 'Built in' : m?.at ? (m.stale ? 'Cached · ' : m.partial ? 'Partial · ' : '') + age(m.at) : 'Connecting…'}</small><p>${desc}</p></div>`
+            return `<div class="source">${link(url, label)}<small>${!state.layers[k] && k !== 'kp' ? 'Layer off' : m?.failed ? 'Unavailable' : m?.local ? 'Built in' : m?.snapshot ? 'Snapshot · ' + snapshotDate(m.at) : m?.at ? (m.stale ? 'Cached · ' : m.partial ? 'Partial · ' : '') + age(m.at) : 'Connecting…'}</small><p>${desc}</p></div>`
           })
           .join('') +
         `<p class="note">For exploration only. Reports may be incomplete or delayed. Weather and place search use Open-Meteo and GeoNames. Flight data © ADS-B.lol contributors, ODbL 1.0. Imagery from ${link('https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/', 'NASA')}. Daylight and cloud texture are illustrative.</p>`
@@ -1177,7 +1208,7 @@ function conversation() {
   $('talk').innerHTML =
     `<div class="panelTitle">${star}Ask Atlas<small>${ai ? 'Local AI' : 'Data guide'}</small>${btn('closeTalk', 'X', 'Close Atlas')}</div>
  <div class="messages" aria-live="polite">${chat.length ? chat.map((m) => `<p class="${m.me ? 'mine' : 'reply'}">${html(m.text)}</p>`).join('') : `<p>Explore a place or ask about the latest observations.</p>${['What’s the weather in Tokyo?', 'Where is the ISS?', 'Show the strongest earthquake today'].map((q) => `<button class="prompt">${q} ${ic('ArrowUpRight', 15)}</button>`).join('')}`}</div>
- <div class="disclaimer">${ai ? 'AI runs locally and can make mistakes.' : 'Live records only · Local AI unavailable.'}<button id="resetChat">Clear</button></div>`
+ <div class="disclaimer">${ai ? 'AI runs locally and can make mistakes.' : 'Data guide · Local AI unavailable.'}<button id="resetChat">Clear</button></div>`
   $('closeTalk').onclick = () => {
     $('talk').hidden = true
     $('ask').blur()
@@ -1303,8 +1334,8 @@ async function answer(q) {
       ' kt near ' +
       gps(call) +
       ' at ' +
-      clock(call.time) +
-      ' UTC.'
+      (call.snapshot ? snapshotDate(call.time) : clock(call.time) + ' UTC') +
+      '.'
     )
   }
   const cleanQuestion = q
@@ -1361,7 +1392,10 @@ async function answer(q) {
     return (
       'There are ' +
       state.data.flights.length +
-      ' aircraft in the current ADS-B sample. Zoom in on an airport and select a cyan plane to inspect its last report. This is partial coverage.'
+      (pages
+        ? ' aircraft in the recorded ADS-B sample.'
+        : ' aircraft in the current ADS-B sample.') +
+      ' Zoom in on an airport and select a cyan plane to inspect its last report. This is partial coverage.'
     )
   if (ai) {
     const context = JSON.stringify({
@@ -1546,6 +1580,12 @@ async function airLayer() {
 function updateLegend() {
   const legend = $('legend'),
     rows = []
+  if (pages)
+    for (const key of ['flights', 'buoys']) {
+      const row = status[key]
+      if (state.layers[key] && row?.snapshot)
+        rows.push(`<div>${catalog[key][0]} · Snapshot ${snapshotDate(row.at)}</div>`)
+    }
   if (state.layers.aurora) {
     const p = state.data.aurora[0]
     rows.push(

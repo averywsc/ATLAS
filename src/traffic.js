@@ -1,5 +1,6 @@
 // Estimate a short segment along the reported ground track. ADS-B speeds are in knots.
 export function flightPosition(o, now = Date.now()) {
+  if (o.snapshot) return o
   const elapsed = Math.max(0, Math.min(90, (now - o.time) / 1000))
   return along(o, (o.speed * elapsed) / 216000)
 }

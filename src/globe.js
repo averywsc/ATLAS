@@ -239,7 +239,7 @@ export function createGlobe(state, choose, moved) {
     ['nightTex', 'night.jpg'],
     ['clouds', 'clouds.png'],
   ]) {
-    const tex = loader.load('/earth/' + file, () => {
+    const tex = loader.load(import.meta.env.BASE_URL + 'earth/' + file, () => {
       dirty = true
     })
     tex.wrapS = T.RepeatWrapping

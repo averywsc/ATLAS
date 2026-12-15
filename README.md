@@ -4,6 +4,28 @@ ATLAS is an interactive 3D Earth explorer. Combine ten map layers, inspect a pla
 
 ![ATLAS in Natural mode, looking over Europe and Africa](docs/atlas.png)
 
+## Deploy to GitHub Pages
+
+1. Open the repository’s **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+2. Push the project, including [the workflow](.github/workflows/pages.yml), to `main`. If the workflow is already in the repository, use **Actions → Deploy ATLAS to GitHub Pages → Run workflow**.
+3. Open the site URL shown in the successful deployment. The expected project URL for this repository is `https://averywsc.github.io/ATLAS/`.
+
+The [Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) installs locked dependencies and publishes only `dist-pages/`. Assets use relative paths, so the site also works in a renamed repository. No API key, desktop server, local cache or AI model is included.
+
+**Browser features.** The globe, bookmarks, measurements and data guide run in the browser. The Pages build requests weather, places, air quality, earthquakes, natural events, satellite elements and space weather directly from the providers. Searches and coordinates may be sent to those providers. Access and quotas can change.
+
+**Recorded layers.** Each deployment captures a regional sample of ADS-B.lol flights and NOAA marine observations. The interface identifies these snapshots by date and UTC time. Re-run the workflow to refresh them. If a source is unavailable during the build, that layer may have partial or missing data. Use the desktop app for live flight tracking, ongoing marine updates and optional local AI.
+
+To check the static build locally with Node.js 24 and Chrome, run the following from the repository root.
+
+```sh
+npm ci
+npm run build:pages
+npm run test:pages
+```
+
+The test serves the compiled site at `/ATLAS/` without API routes. It requires internet access for live feeds. To preview it yourself, use `npx vite preview --outDir dist-pages --port 4180`.
+
 ## Open on Windows
 
 Install [Node.js 24](https://nodejs.org/) and use a current browser. WebGL 2 gives the best image quality. With WebGL disabled, ATLAS automatically uses a lower-resolution canvas renderer. Extract the ZIP if you downloaded a packaged copy. Double-click **Start ATLAS.cmd**. The launcher normally opens [ATLAS on this computer](http://127.0.0.1:4173). It checks ports 4173–4175 for a matching version and uses a free port if an older build is still running. Browser preferences and bookmarks are separate for each port. Keep its terminal open and press Ctrl+C to stop the server. If ATLAS is already running, the launcher just opens the page.
@@ -72,7 +94,7 @@ npm run build
 npm start
 ```
 
-Use `npm run dev` instead of `npm start` for Vite live reload. Both use port 4173 by default. A static-only file host cannot run the API or local model. Use a backend with appropriate access controls for a public deployment.
+Use `npm run dev` instead of `npm start` for Vite live reload. Both use port 4173 by default. Use the dedicated Pages build above for static hosting. Keep the local Node server private.
 
 While the server is running, use `npm test` in a second terminal. This runs a Playwright smoke test against real feeds in headless Chrome. The test needs a working network and provider quota. Set `CHANNEL=msedge` for Edge. Run `npm run test:console` to check the navigator, distance tool and responsive layout. Run `npm run test:layers` for the additional layers, focus mode, feed recovery and phone layouts. Set the environment variable `SOFTWARE=1` to exercise the fallback renderer in that suite. Set `ATLAS_URL` to override the detected local server. Run `node scripts/preview.mjs` to capture desktop and mobile previews in `.cache`.
 

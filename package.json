@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "node server.mjs --dev",
     "build": "vite build",
+    "build:pages": "vite build --mode pages --base ./ --outDir dist-pages && node scripts/pages-data.mjs",
+    "test:pages": "node scripts/check-pages.mjs",
     "start": "node server.mjs",
     "test": "node scripts/check.mjs",
     "test:layers": "node scripts/layers.mjs",
