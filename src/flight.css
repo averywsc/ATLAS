@@ -1,0 +1,881 @@
+/* Flight deck. The same frame and type scale run through each instrument. */
+:root {
+  --accent: #65baff;
+  --edge: clamp(16px, 1.65vw, 34px);
+  --head: 68px;
+  --rail: 76px;
+  --line: #192e49;
+  --muted: #91abc6;
+  --instrument: 'IBM Plex Sans Variable', sans-serif;
+  font-family: var(--instrument);
+  --font: var(--instrument);
+  --clip: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+#scene {
+  background: radial-gradient(
+    ellipse at center,
+    #06152a 0%,
+    #030a15 39%,
+    #01050d 69%,
+    #01030a 100%
+  );
+}
+#scene:before,
+header:after,
+#question:before,
+#side:after,
+#spacePanel:after,
+.layerPanel:after,
+.styles:after {
+  content: none;
+}
+header,
+footer {
+  background: #030913;
+  box-shadow: none;
+  border-color: var(--line);
+  backdrop-filter: none;
+}
+#brand {
+  font:
+    700 24px 'IBM Plex Sans Variable',
+    sans-serif;
+  letter-spacing: 0.23em;
+  gap: 15px;
+}
+#brand img {
+  width: 44px;
+  filter: none;
+}
+#brand span {
+  transform: scaleX(1.12);
+}
+#utc b {
+  font: 400 15px var(--mono);
+  color: #f3f6fb;
+}
+#utc {
+  font: 11px var(--mono);
+}
+#top .icon {
+  color: #acbbc6;
+}
+#top .icon:hover,
+#top .icon.active,
+.icon.active {
+  color: var(--accent);
+  background: #ffffff0d;
+}
+.signal.ok {
+  color: #62dbff;
+}
+#top .signal {
+  letter-spacing: 1px;
+}
+.searchBox,
+.searchBox:focus-within,
+kbd,
+.glass,
+.icon,
+button,
+.item,
+.symbol,
+.switch,
+.switch:after,
+.layer,
+.mode span,
+.mode svg,
+#question,
+#question button,
+#toast,
+.toolgroup,
+.prompt,
+#legend button,
+.stat,
+.askHere,
+#mobileNav button,
+.tabs button,
+.pop,
+dialog.glass {
+  border-radius: 1px;
+  box-shadow: none;
+}
+.searchBox {
+  height: 37px;
+  background: #071327;
+  border: 1px solid #1e3855;
+}
+.searchBox > svg {
+  color: #b5c5ce;
+}
+.searchBox:focus-within {
+  border-color: var(--accent);
+}
+.searchBox input::placeholder,
+#ask::placeholder {
+  color: #a7b5bf;
+}
+kbd {
+  border: 1px solid #385979;
+  background: #0b1930;
+}
+.glass,
+.pop,
+dialog.glass,
+#toast,
+#legend {
+  background: #040c19f7;
+  backdrop-filter: none;
+  border: 1px solid var(--line);
+}
+aside .glass {
+  clip-path: var(--clip);
+  background:
+    linear-gradient(
+      45deg,
+      transparent calc(100% - 10px),
+      #203c5a calc(100% - 10px),
+      #203c5a calc(100% - 9px),
+      transparent 0
+    ),
+    #040c19f5;
+}
+#right,
+#left {
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #395c81 transparent;
+  overscroll-behavior: contain;
+}
+#right {
+  width: clamp(274px, 20.7vw, 324px);
+}
+#left {
+  width: clamp(249px, 19.5vw, 296px);
+  grid-auto-rows: max-content;
+}
+#left,
+#right {
+  max-height: calc(100dvh - var(--head) - var(--edge) * 2 - var(--rail));
+}
+.panelTitle,
+.styles .panelTitle {
+  font: 550 13px var(--instrument);
+  letter-spacing: 1.35px;
+  color: #ebf1f4;
+  height: 43px;
+  padding: 0 16px;
+  gap: 10px;
+}
+aside .panelTitle {
+  background: linear-gradient(90deg, #0a192d, #071327);
+  position: relative;
+}
+aside .panelTitle:before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  background: var(--accent);
+  position: absolute;
+  left: 0;
+}
+.panelTitle > svg:first-child,
+#side > .panelTitle > svg:first-child {
+  filter: none;
+  color: #c5d0d7;
+  width: 17px;
+}
+.panelTitle > svg:last-child {
+  color: #9baab5;
+}
+aside .panelTitle:hover {
+  color: #fff;
+}
+#layerList {
+  padding: 5px 0 7px;
+}
+.layer {
+  height: clamp(32px, 4.55vh, 49px);
+  font-weight: 500;
+  padding: 0 15px;
+  color: #a1abb5;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.layer[aria-checked='false'] svg {
+  color: #8f9ca6;
+  opacity: 1;
+}
+.layer[aria-checked='false'] {
+  color: #9daab4;
+}
+.layer[aria-checked='true'] svg {
+  filter: none;
+}
+.layer:hover,
+.item:hover,
+#showAurora:hover,
+#allEvents:hover {
+  background: #10243e88;
+}
+.layer[aria-checked='true'] {
+  background: #a1d4ff08;
+}
+.layer[aria-checked='true']:hover {
+  background: #a1d4ff14;
+}
+#layerList .layer:before {
+  margin-inline: 6px;
+}
+.count {
+  font: 11px var(--mono);
+  color: #b0bec9;
+}
+.switch,
+.switch:after,
+[aria-checked='true'] .switch,
+[aria-checked='true'] .switch:after {
+  border-radius: 0;
+  box-shadow: none;
+}
+.switch {
+  width: 27px;
+  height: 14px;
+  background: #050e1d;
+  border: 1px solid #385374;
+  padding: 2px;
+}
+.switch:after {
+  width: 8px;
+  height: 8px;
+  background: #526e90;
+}
+[aria-checked='true'] .switch {
+  border-color: #398ed9;
+  background: #0e4079;
+}
+[aria-checked='true'] .switch:after {
+  transform: translateX(13px);
+  background: #69caff;
+}
+#modes {
+  padding: 13px 14px 14px;
+}
+.mode {
+  font: 11px var(--mono);
+  color: #a5b1ba;
+}
+.mode span {
+  filter: saturate(0.55);
+  height: clamp(30px, 4.8vh, 56px);
+}
+.mode[aria-pressed='true'] span {
+  filter: none;
+  box-shadow: none;
+  border: 1px solid var(--accent);
+}
+.mode svg {
+  background: var(--accent);
+}
+#side .mini {
+  padding: 0 6px;
+}
+.mini .item {
+  padding: 12px 9px;
+  gap: 10px;
+}
+.symbol {
+  width: 30px;
+  height: 32px;
+  background: transparent;
+  border: none;
+}
+.symbol svg {
+  width: 22px;
+  height: 22px;
+}
+.itemText b {
+  font-weight: 550;
+  font-size: 13px;
+}
+.itemText small,
+.item > time,
+.axis {
+  color: var(--muted);
+}
+#showAurora,
+#allEvents,
+#retrySpace {
+  height: 36px;
+  font: 600 12px var(--instrument);
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+}
+#bars {
+  height: clamp(30px, 4.6vh, 56px);
+}
+.kp {
+  padding-top: 10px;
+}
+.axis {
+  margin-bottom: 8px;
+}
+.kp b {
+  font-size: 12px;
+}
+#overview {
+  overflow: hidden;
+}
+#world {
+  width: 100%;
+  padding: 6px 0;
+  background: #010813;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  display: flex;
+}
+#world svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2/1;
+  overflow: hidden;
+}
+#world:hover svg > path:first-child {
+  fill: #78add9;
+}
+#right:not([data-view='home']) #overview {
+  display: none;
+}
+#right[data-view='home'] #spacePanel {
+  order: 2;
+}
+#assistant {
+  bottom: calc((var(--rail) - 44px) / 2);
+  width: clamp(350px, 34vw, 555px);
+}
+#question {
+  height: 44px;
+  background: #071327;
+  border: 1px solid #223f5d;
+  padding: 4px 4px 4px 14px;
+  gap: 13px;
+}
+#question:focus-within {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: none;
+}
+#question > svg,
+#talk .panelTitle > svg,
+.askHere svg:first-child {
+  color: var(--accent);
+}
+#question button {
+  width: 40px;
+  height: 34px;
+  background: var(--accent);
+  color: #041323;
+}
+#question button:hover {
+  background: #96d9ff;
+}
+#tools {
+  bottom: calc((var(--rail) - 42px) / 2);
+  gap: 10px;
+  z-index: 2;
+}
+.toolgroup {
+  height: 42px;
+  padding: 0;
+  align-items: center;
+  background: #061022;
+}
+.toolgroup .icon {
+  height: 40px;
+  width: 40px;
+  color: #c5d2da;
+}
+.toolgroup .icon + .icon {
+  border-left: 1px solid var(--line);
+}
+.toolgroup .icon.active,
+.toolgroup .icon:hover {
+  background: #0e2340;
+  color: var(--accent);
+}
+#position,
+#sources {
+  color: #c0cdd6;
+  font: 12px var(--mono);
+}
+#position i {
+  height: 17px;
+}
+#position > svg {
+  width: 20px;
+  height: 20px;
+}
+#range {
+  position: fixed;
+  bottom: calc(var(--rail) + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4px 5px 4px 15px;
+  align-items: center;
+  gap: 4px;
+  font: 12px var(--mono);
+  border-left: 3px solid var(--accent);
+  z-index: 3;
+}
+#reading {
+  margin-right: 6px;
+}
+#sources:hover {
+  color: var(--accent);
+}
+@media (min-width: 820px) {
+  footer {
+    height: var(--rail);
+    inset: auto 0 0;
+    padding: 0 var(--edge);
+    border-top: 1px solid var(--line);
+  }
+  #sources {
+    position: fixed;
+    left: var(--edge);
+    bottom: calc(var(--rail) + var(--edge));
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 1.1px;
+  }
+  #left {
+    max-height: calc(100dvh - var(--head) - var(--edge) * 2 - var(--rail) - 30px);
+  }
+  #scale {
+    color: var(--accent);
+  }
+}
+@media (min-width: 820px) and (max-height: 894px) {
+  :root {
+    --edge: 16px;
+    --head: 58px;
+    --rail: 64px;
+  }
+  #left,
+  #right {
+    gap: 10px;
+  }
+  .panelTitle,
+  .styles .panelTitle {
+    height: 36px;
+    font-size: 12px;
+  }
+  .layer {
+    height: clamp(28px, 4.45vh, 36px);
+  }
+  #world svg {
+    height: auto;
+    width: min(100%, 30vh);
+  }
+  #world {
+    padding: 3px 0;
+  }
+  .mini .item {
+    padding: 8px 7px;
+  }
+  #allEvents,
+  #showAurora,
+  #retrySpace {
+    height: 31px;
+  }
+  .kp {
+    padding-top: 6px;
+  }
+  #bars {
+    height: 30px;
+    margin-top: 3px;
+  }
+  .axis {
+    margin-bottom: 5px;
+  }
+}
+@media (min-width: 820px) and (max-width: 1180px) {
+  #left {
+    width: 214px;
+  }
+  #right {
+    width: 234px;
+  }
+  .layer {
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .itemText b {
+    font-size: 12px;
+  }
+  .mini .item {
+    gap: 5px;
+  }
+  .panelTitle,
+  .styles .panelTitle {
+    padding: 0 12px;
+    letter-spacing: 1px;
+    font-size: 12px;
+  }
+  #brand {
+    font-size: 20px;
+  }
+  #assistant {
+    width: 32vw;
+  }
+  #position {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .toolgroup .icon {
+    width: 34px;
+  }
+  #top {
+    gap: 4px;
+  }
+  #utc b {
+    font-size: 13px;
+  }
+}
+@media (min-width: 820px) and (max-width: 960px) {
+  #left {
+    width: 194px;
+  }
+  #right {
+    width: 213px;
+  }
+  #spacePanel .panelTitle small {
+    display: none;
+  }
+  #legend {
+    max-width: calc(100vw - 470px);
+  }
+  #position > svg {
+    display: none;
+  }
+  #brand img {
+    width: 35px;
+  }
+  .layer {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .layer svg {
+    width: 16px;
+  }
+  #top #utc,
+  #top .vline {
+    display: none;
+  }
+}
+@media (max-width: 819px) {
+  :root {
+    --edge: 14px;
+    --head: 58px;
+    --rail: 100px;
+  }
+  #brand {
+    font-size: 12px;
+    gap: 7px;
+    letter-spacing: 0.14em;
+  }
+  #brand img {
+    width: 28px;
+  }
+  #brand span {
+    transform: none;
+  }
+  #left,
+  #right {
+    width: min(315px, calc(100% - 28px));
+    max-height: calc(100dvh - 225px);
+  }
+  #left .glass,
+  #right {
+    background: #040c19;
+  }
+  #overview {
+    display: none;
+  }
+  body[data-sheet='navigator'] #right,
+  body[data-sheet='navigator'] #overview {
+    display: block;
+  }
+  body[data-sheet='navigator'] #side,
+  body[data-sheet='navigator'] #spacePanel {
+    display: none;
+  }
+  #world svg {
+    height: auto;
+    width: 100%;
+  }
+  #tools {
+    bottom: 101px;
+  }
+  #position,
+  #sources {
+    font-size: 10px;
+  }
+  #position {
+    gap: 5px;
+  }
+  #position > svg {
+    width: 14px;
+  }
+  #assistant {
+    width: calc(100% - 28px);
+    bottom: 40px;
+  }
+  #range {
+    bottom: 153px;
+    width: max-content;
+    max-width: 92vw;
+    font-size: 11px;
+  }
+  footer {
+    bottom: 12px;
+  }
+  .layer {
+    height: 38px;
+  }
+  #mobileNav {
+    gap: 6px;
+  }
+  #mobileNav .icon {
+    height: 38px;
+    width: 42px;
+  }
+}
+
+#spacePanel .panelTitle > svg:first-child {
+  margin-left: 0;
+}
+.kp b {
+  white-space: nowrap;
+}
+@media (min-width: 820px) and (max-width: 960px) {
+  .kp {
+    font-size: 11px;
+    padding-inline: 10px;
+  }
+  .kp b {
+    font-size: 12px;
+  }
+}
+@media (min-width: 820px) and (max-height: 710px) {
+  #world svg {
+    width: 25vh;
+  }
+  #modes {
+    padding-block: 7px;
+  }
+  .mini .item {
+    padding-block: 6px;
+  }
+  .layer {
+    height: 28px;
+  }
+}
+@media (max-width: 360px) {
+  #brand span {
+    display: none;
+  }
+  #tools .icon {
+    width: 37px;
+  }
+}
+
+/* Aircraft inspector */
+#airTraffic,
+.flightActions button {
+  height: 36px;
+  color: #8ad1ff;
+  font: 600 13px var(--instrument);
+  border-top: 1px solid var(--line);
+}
+#airTraffic {
+  padding: 0 15px;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+}
+#airTraffic svg:last-child {
+  margin-left: auto;
+}
+#airTraffic:hover,
+.flightActions button:hover {
+  background: #133457;
+}
+.flightActions {
+  display: flex;
+  gap: 6px;
+  padding-top: 14px;
+}
+.flightActions button {
+  flex: 1;
+  border: 1px solid #31547a;
+  font-size: 12px;
+}
+#followFlight {
+  background: #146ace;
+  color: white;
+  border-color: #479fff;
+}
+#followFlight[aria-pressed='true'] {
+  background: #08172a;
+  color: #ffd788;
+  border-color: #c0a56a;
+}
+.trafficFilter {
+  padding: 12px 14px 7px;
+}
+.trafficFilter input {
+  font-size: 13px;
+  width: 100%;
+  height: 36px;
+  background: #020814;
+  border: 1px solid #305075;
+  padding-inline: 10px;
+}
+.trafficFilter input:focus {
+  border-color: var(--accent);
+}
+.trafficFilter small {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+#trafficList .itemText b {
+  font: 13px var(--mono);
+  color: #9de5ff;
+}
+#trafficList .item {
+  border-top: 1px solid #232f45;
+}
+#trafficList .symbol {
+  width: 22px;
+}
+#trafficList .itemText small {
+  font: 11px var(--instrument);
+}
+#trafficList .item > time {
+  font-size: 10px;
+}
+.focus-mode #right[data-view='traffic'] {
+  display: flex;
+}
+#allEvents,
+#showAurora,
+#retrySpace {
+  letter-spacing: 0.1px;
+  text-transform: none;
+  font-size: 13px;
+}
+#brand {
+  letter-spacing: 0.22em;
+}
+#brand span {
+  transform: scaleX(1.08);
+}
+.layer {
+  font-weight: 450;
+}
+#position > svg,
+#sources > svg,
+.panelTitle > svg:first-child {
+  color: #75bbff;
+}
+@media (min-width: 820px) {
+  #sources {
+    position: static;
+  }
+  footer {
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  #left {
+    max-height: calc(100dvh - var(--head) - var(--edge) * 2 - var(--rail));
+  }
+  #sources {
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+    gap: 5px;
+  }
+  #position {
+    gap: 8px;
+  }
+}
+@media (min-width: 820px) and (max-width: 1130px) {
+  footer {
+    gap: 10px;
+  }
+  #sources {
+    font-size: 0;
+    width: 27px;
+    height: 32px;
+    gap: 0;
+  }
+  #sources svg {
+    height: 17px;
+    width: 17px;
+  }
+}
+@media (min-width: 820px) and (max-height: 770px) {
+  #airTraffic {
+    height: 32px;
+  }
+  .layer {
+    height: clamp(27px, 4.25vh, 32px);
+  }
+}
+@media (min-width: 820px) and (max-height: 710px) {
+  .layer {
+    height: 27px;
+  }
+}
+
+#exitTraffic {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: calc(var(--head) + 14px);
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  gap: 9px;
+  border: 1px solid #31557f;
+  background: #061224;
+  color: #b3ddff;
+  font: 500 12px var(--instrument);
+}
+.airspace #exitTraffic {
+  display: flex;
+}
+.airspace #legend {
+  display: none;
+}
+.airspace .layer:not([data-layer='flights']) {
+  opacity: 0.55;
+}
+.airspace .layer:hover {
+  opacity: 1;
+}
+.airspace #airTraffic {
+  background: #0f2746;
+}
+@media (max-width: 819px) {
+  #exitTraffic {
+    top: 120px;
+  }
+  .airspace[data-sheet] #exitTraffic {
+    display: none;
+  }
+}
